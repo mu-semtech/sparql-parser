@@ -336,7 +336,7 @@ The range U+0 to U+FFFF is accepted for \\u and U+0 to U+10FFFF for \\U.
                                     (+ x 6)
                                     (parse-integer string
                                                    :start (+ x 2)
-                                                   :end (+ x 5)
+                                                   :end (+ x 6)
                                                    :radix 16))
                               replacements)))
                      (#\U ;; long form between 0 and 10FFFF
