@@ -309,19 +309,26 @@ SPARQL 1.1 19.2 Codepoint Escape Sequences [1] describes \uXXXX and
 \UXXXXXXXX to be used as unicode escape sequence before processing the query.
 This function aims to efficiently execute that replacement.
 
+A backslash which is escaped by the backslash before it does not start an
+escape sequence, so \\\\u00E9 is left as it is.
+
 The range U+0 to U+FFFF is accepted for \\u and U+0 to U+10FFFF for \\U.
 
 [1] https://www.w3.org/TR/sparql11-query/#codepointEscape"
   (if (or (search "\\u" string :test #'char=)
           (search "\\U" string :test #'char=))
-      (let (replacements)
+      (let (replacements
+            (escaped-position -1)) ; position of the last backslash escaped by the one before it
         ;; create a new string with the replaced codepoints
         (loop for x from 0
                 below (- (length string) 6) ; at least \uXXXX
               for char across string
-              when (char= char #\\)
+              when (and (char= char #\\)
+                        (/= x escaped-position))
                 do
                    (case+ ((elt string (1+ x)) :test #'char=)
+                     (#\\ ;; the next backslash is escaped and starts no escape sequence
+                      (setf escaped-position (1+ x)))
                      (#\u ;; short form between 0 and FFFF
                       (when (every (lambda (offset) (hex-char-p (elt string (+ x offset))))
                                    '(2 3 4 5))
